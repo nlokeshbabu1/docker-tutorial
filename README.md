@@ -28,6 +28,14 @@ sudo apt install docker.io -y
 
 sudo systemctl start docker
 sudo systemctl enable docker
+
+#To get docker previlages
+sudo usermod -aG docker <username>
+
+#Restart the docker service
+sudo systemctl restart docker
+
+#now close terminal and open
 ```
 
 ### Windows
