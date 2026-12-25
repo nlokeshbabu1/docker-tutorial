@@ -36,6 +36,8 @@ def database_status():
     except psycopg.Error:
         app.logger.exception("Could not connect to PostgreSQL")
         return jsonify(database="unavailable", error="Could not connect to PostgreSQL."), 503
+
+
 @app.post("/items")
 def insert_item():
 
@@ -65,6 +67,16 @@ def insert_item():
     try:
         with psycopg.connect(**settings) as connection:
 
+            # Step 1: Create table if it does not exist
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS items (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255) NOT NULL,
+                    quantity INTEGER NOT NULL CHECK (quantity >= 0)
+                )
+            """)
+
+            # Step 2: Insert item
             result = connection.execute(
                 """
                 INSERT INTO items (name, quantity)
@@ -88,6 +100,7 @@ def insert_item():
     except psycopg.Error:
         app.logger.exception("Database insert failed")
         return jsonify(error="Database insert failed"), 503
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
